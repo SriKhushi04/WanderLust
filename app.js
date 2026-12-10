@@ -1,12 +1,25 @@
-const express= require('express');
-const app= express();
-const mongoose= require('mongoose');
-const Listing= require('./models/listing.js');
-const port= 8080;
-const path= require('path');
-const methodOverride= require('method-override');
-const ejs= require('ejs');
-const ejsMate= require('ejs-mate');
+if(process.env.NODE_ENV !== "production"){
+    require('dotenv').config();
+}
+
+
+const express = require('express');
+const app = express();
+const mongoose = require('mongoose');
+const port = 8080;
+const path = require('path');
+const methodOverride = require('method-override');
+const ejsMate = require('ejs-mate');
+const ExpressError = require('./utils/ExpressError.js');
+const listingsRouter = require('./routes/listing.js');
+const reviewsRouter = require('./routes/review.js');
+const userRouter = require('./routes/user.js');
+const session = require('express-session');
+const flash = require('connect-flash');
+const passport = require('passport');
+const LocalStrategy = require('passport-local');
+const User = require('./models/user.js');
+
 
 app.engine('ejs', ejsMate);
 app.set("view engine", "ejs");
@@ -15,7 +28,47 @@ app.use(express.static(path.join(__dirname, "/public")));
 app.use(express.urlencoded({extended:true}));
 app.use(methodOverride('_method'));
 
+const sessionOptions = {
+    secret: "mysupersecretcode",
+    resave: false,
+    saveUninitialized: true,
+};
 
+app.use(session(sessionOptions));
+app.use(flash());
+
+
+//authentication with passport
+//passport uses sessions so we need to use session before passport
+app.use(passport.initialize()); 
+app.use(passport.session());
+//always use this two middleware lines
+//series of requests and responses each associated with the same user is called a session
+passport.use(new LocalStrategy(User.authenticate()));
+//authenticate method is added to the User model by passport-local-mongoose
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+//serialise is when we store the user information in the session
+//deserialize is when we retrieve the user information from the session
+
+
+app.use((req, res, next) => {
+    res.locals.success = req.flash("success");
+    res.locals.error = req.flash("error");
+    res.locals.currUser = req.user;
+    next();
+});
+
+
+//demo user
+app.get("/demouser",async (req,res)=>{
+    let fakeUser = new User({
+        email :"student@gmail.com",
+        username :"delta-student"
+    });
+    let registeredUser = await User.register(fakeUser, "helloworld");
+    res.send(registeredUser);
+});
 
 const MONGO_URL = 'mongodb://127.0.0.1:27017/wanderlust';
 
@@ -33,62 +86,24 @@ app.get('/',(req,res)=>{
     res.send('hi i am root');
 });
 
-app.get("/listings", async (req, res) => {
-  const allListings = await Listing.find({});
-  res.render("listings/index.ejs", { allListings });
+//routes
+app.use("/listings", listingsRouter);
+app.use("/listings/:id/reviews", reviewsRouter);
+app.use("/", userRouter);
+
+// 404 handler
+app.all('*splat', (req, res, next) => {
+    next(new ExpressError(404, 'Page Not Found'));
 });
 
-//crete new listiings\
-app.get("/listings/new",(req,res)=>{
-    res.render("listings/new.ejs");
+
+// Global error handler — receives errors from next(err) / wrapAsync
+app.use((err, req, res, next) => {
+    let { statusCode = 500, message = "Something went wrong" } = err;
+    res.status(statusCode).render('error.ejs', { statusCode, message });
 });
 
-app.get("/listings/:id",async(req, res)=>{
-    let {id} = req.params;
-    const listing = await Listing.findById(id);
-    res.render("listings/show.ejs", {listing});
 
-});
-
-app.post("/listings", async (req, res) => {
-    const newListing = new Listing(req.body.listing);
-    await newListing.save();
-    res.redirect("/listings");
-});
-
-//edit route
-app.get("/listings/:id/edit", async (req, res) => {
-    let {id} = req.params;
-    const listing = await Listing.findById(id);
-    res.render("listings/edit.ejs", { listing });
-});
-
-//update route
-app.put("/listings/:id", async (req, res) => {
-    let { id } = req.params;
-    await Listing.findByIdAndUpdate(id, req.body.listing);
-    res.redirect("/listings");
-});
-
-//Delete route
-app.delete("/listings/:id", async (req, res) => {
-    let { id } = req.params;
-    await Listing.findByIdAndDelete(id);
-    res.redirect("/listings");
-});
-
-app.get('/testlistings',async (req,res)=>{
-    let sampleListing= new Listing({
-        title: 'My new villa',
-        description: "by the beach",
-        price: 1000000,
-        location: "California",
-        country: "USA",
-    });
-    await sampleListing.save();
-    console.log('Sample listing saved to database');
-    res.send('Sample listing saved to database');
-});
 
 app.listen(port,()=>{
     console.log(`Server is running on port ${port}`);

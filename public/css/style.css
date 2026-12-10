@@ -56,7 +56,8 @@ body{
     gap: 1rem;
     justify-content: center;
 }
-.card{
+/*cards*/
+.listing-card{
     border: none !important ;
     margin-bottom: 2rem;
     
@@ -66,7 +67,7 @@ body{
     width: 100% !important;
     object-fit: cover !important;
 }
-.card-body {
+.listing-card .card-body {
     padding: 0 !important;
 }
 .card-text p{
@@ -81,7 +82,7 @@ body{
     opacity: 0;
 }
 
-.card:hover .card-img-overlay {
+.listing-card:hover .card-img-overlay {
     opacity: 0.2;
     background-color: white;
 }
