@@ -41,7 +41,7 @@ if (dns.getServers().includes('127.0.0.1')) {
 const store = MongoStore.create({
     mongoUrl: db_URL,
     crypto: {
-        secret: process.env.SECRET || "mysupersecretcode",
+        secret: process.env.SECRET,
     },
     touchAfter: 24 * 3600,
 });
@@ -52,7 +52,7 @@ store.on("error", (err) => {
 
 const sessionOptions = {
     store,
-    secret: process.env.SECRET || "mysupersecretcode",
+    secret: process.env.SECRET,
     resave: false,
     saveUninitialized: true,
     cookie: {
