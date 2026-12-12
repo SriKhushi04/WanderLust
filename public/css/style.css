@@ -9,17 +9,62 @@ body{
 .container{
     flex:1;
 }
-.navbar {
-    background-color: #f8f9fa;
-    padding: 1rem;
-    height :5rem;
+.wl-navbar {
+    background-color: #ffffff;
+    padding: 0.75rem 0;
+    min-height: 4.75rem;
 }
 .fa-compass {
     color: #fe424d;
-    font-size:2rem;
+    font-size: 1.85rem;
+}
+.wl-brand-text {
+    color: #fe424d;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
 }
 .nav-link {
-    color:#222222 !important;
+    color: #222222 !important;
+    font-weight: 500;
+    border-radius: 999px;
+    padding: 0.45rem 0.85rem !important;
+}
+.nav-link:hover {
+    background-color: #f7f7f7;
+}
+.wl-nav-search {
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 999px;
+    padding: 0.25rem 0.3rem 0.25rem 0.9rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 340px;
+}
+.wl-nav-search-input {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    font-size: 0.9rem;
+    padding: 0.25rem 0.4rem !important;
+}
+.wl-nav-search-btn {
+    background-color: #fe424d !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    padding: 0.4rem 0.95rem !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    border: none !important;
+    white-space: nowrap;
+}
+.wl-nav-search-btn:hover {
+    background-color: #e03540 !important;
+}
+.wl-auth-btn {
+    font-weight: 600 !important;
 }
 .f-info-links a{
     color: #222222;
@@ -85,4 +130,185 @@ body{
 .listing-card:hover .card-img-overlay {
     opacity: 0.2;
     background-color: white;
+}
+
+/* Map */
+#map {
+    height: 400px;
+    width: 100%;
+}
+
+/* React Landing Page */
+.wl-hero {
+    position: relative;
+    height: 360px;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    padding: 2.25rem;
+}
+
+.wl-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.1) 100%);
+}
+
+.wl-hero-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 640px;
+}
+
+.wl-hero-title {
+    color: #ffffff;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+}
+
+.wl-search-pill {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 999px;
+    padding: 0.4rem 0.4rem 0.4rem 1.15rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    gap: 0.5rem;
+}
+
+.wl-search-icon {
+    color: #717171;
+    font-size: 0.9rem;
+}
+
+.wl-search-input {
+    border: none;
+    outline: none;
+    flex: 1;
+    min-width: 0;
+    font-size: 0.95rem;
+    background: transparent;
+}
+
+.wl-search-clear {
+    border: none;
+    background: transparent;
+    color: #717171;
+    padding: 0.25rem 0.4rem;
+    cursor: pointer;
+}
+
+.wl-search-go {
+    background-color: #fe424d;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.55rem 1.15rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.wl-search-go:hover {
+    background-color: #e03540;
+    color: #ffffff;
+}
+
+.wl-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border-bottom: 1px solid #ebebeb;
+    padding-bottom: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.wl-cat-strip {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    overflow-x: auto;
+}
+
+.wl-cat-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    border: none;
+    background: transparent;
+    color: #717171;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.4rem 0.15rem 0.55rem;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.wl-cat-tab i {
+    font-size: 1.15rem;
+}
+
+.wl-cat-tab:hover {
+    color: #222222;
+    border-bottom-color: #dddddd;
+}
+
+.wl-cat-tab.active {
+    color: #222222;
+    font-weight: 600;
+    border-bottom-color: #222222;
+}
+
+.wl-tax-box {
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    white-space: nowrap;
+}
+
+.wl-stay-card {
+    border: none !important;
+}
+
+.wl-stay-img {
+    height: 16.5rem;
+    object-fit: cover;
+    border-radius: 0.85rem !important;
+}
+
+.wl-stay-loc {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #222222;
+}
+
+.wl-stay-title {
+    font-size: 0.9rem;
+    color: #717171;
+    margin-bottom: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wl-stay-price {
+    font-size: 0.92rem;
+    color: #222222;
+}
+
+.wl-empty {
+    border: 1px solid #ebebeb;
+    border-radius: 1rem;
 }

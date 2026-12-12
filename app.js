@@ -11,10 +11,13 @@ const path = require('path');
 const methodOverride = require('method-override');
 const ejsMate = require('ejs-mate');
 const ExpressError = require('./utils/ExpressError.js');
+const wrapAsync = require('./utils/wrapasync.js');
+const Listing = require('./models/listing.js');
 const listingsRouter = require('./routes/listing.js');
 const reviewsRouter = require('./routes/review.js');
 const userRouter = require('./routes/user.js');
 const session = require('express-session');
+const MongoStore = require('connect-mongo').default;
 const flash = require('connect-flash');
 const passport = require('passport');
 const LocalStrategy = require('passport-local');
@@ -28,10 +31,35 @@ app.use(express.static(path.join(__dirname, "/public")));
 app.use(express.urlencoded({extended:true}));
 app.use(methodOverride('_method'));
 
+const db_URL = process.env.ATLASDB_URL + "wanderlust?retryWrites=true&w=majority";
+
+const dns = require('dns');
+if (dns.getServers().includes('127.0.0.1')) {
+    dns.setServers(['8.8.8.8', '1.1.1.1']);
+}
+
+const store = MongoStore.create({
+    mongoUrl: db_URL,
+    crypto: {
+        secret: process.env.SECRET || "mysupersecretcode",
+    },
+    touchAfter: 24 * 3600,
+});
+
+store.on("error", (err) => {
+    console.log("ERROR in MONGO SESSION STORE", err);
+});
+
 const sessionOptions = {
-    secret: "mysupersecretcode",
+    store,
+    secret: process.env.SECRET || "mysupersecretcode",
     resave: false,
     saveUninitialized: true,
+    cookie: {
+        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly: true,
+    },
 };
 
 app.use(session(sessionOptions));
@@ -70,8 +98,6 @@ app.get("/demouser",async (req,res)=>{
     res.send(registeredUser);
 });
 
-const MONGO_URL = 'mongodb://127.0.0.1:27017/wanderlust';
-
 main().then(()=>{
     console.log('Connected to MongoDB');
 }).catch((err)=>{
@@ -79,12 +105,13 @@ main().then(()=>{
 });
 
 async function main(){
-    await mongoose.connect(MONGO_URL);
+    await mongoose.connect(db_URL);
 }
 
-app.get('/',(req,res)=>{
-    res.send('hi i am root');
-});
+app.get('/', wrapAsync(async (req, res) => {
+    const listings = await Listing.find({}).limit(12);
+    res.render('home.ejs', { listings });
+}));
 
 //routes
 app.use("/listings", listingsRouter);
